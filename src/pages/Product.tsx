@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Truck, Shield, Package, ChevronLeft, ChevronRight, Check, X } from 'lucide-react';
+import { Heart, ShoppingCart, Truck, Shield, Package, ChevronLeft, ChevronRight, Check, X, GitCompare } from 'lucide-react';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { ProductCard } from '@/components/ProductCard';
 import { RatingStars } from '@/components/RatingStars';
 import { QuantitySelector } from '@/components/QuantitySelector';
+import { ImageZoom } from '@/components/ImageZoom';
+import { MobileStickyCart } from '@/components/MobileStickyCart';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { products } from '@/data/products';
@@ -12,6 +14,7 @@ import { categories } from '@/data/categories';
 import { reviews } from '@/data/reviews';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useComparison } from '@/context/ComparisonContext';
 import { formatPrice, calculateDiscount } from '@/lib/helpers';
 import { cn } from '@/lib/utils';
 
@@ -20,9 +23,22 @@ const ProductPage = () => {
   const product = products.find((p) => p.slug === slug);
   const { addItem, isInCart } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
+  const { addItem: addToComparison, isInComparison } = useComparison();
   
   const [quantity, setQuantity] = useState(1);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showStickyCart, setShowStickyCart] = useState(false);
+
+  // Show sticky cart when scrolled past the add to cart button
+  useEffect(() => {
+    const handleScroll = () => {
+      const threshold = 500; // pixels from top
+      setShowStickyCart(window.scrollY > threshold);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   if (!product) {
     return (
@@ -38,6 +54,7 @@ const ProductPage = () => {
   const category = categories.find((c) => c.slug === product.category);
   const inCart = isInCart(product.id);
   const inWishlist = isInWishlist(product.id);
+  const inComparison = isInComparison(product.id);
   const discount = product.oldPrice ? calculateDiscount(product.price, product.oldPrice) : null;
   const productReviews = reviews.filter((r) => r.productId === product.id);
   const relatedProducts = products
@@ -63,7 +80,7 @@ const ProductPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 lg:pb-0">
       <div className="container-custom py-6">
         <Breadcrumbs
           items={[
@@ -78,14 +95,24 @@ const ProductPage = () => {
           {/* Image Gallery */}
           <div className="space-y-4">
             <div className="relative aspect-square bg-muted rounded-lg overflow-hidden">
+              {/* Image with zoom on desktop */}
+              <div className="hidden lg:block w-full h-full">
+                <ImageZoom
+                  src={product.images[currentImageIndex]}
+                  alt={product.title}
+                  className="w-full h-full"
+                />
+              </div>
+              
+              {/* Regular image on mobile */}
               <img
                 src={product.images[currentImageIndex]}
                 alt={product.title}
-                className="w-full h-full object-cover"
+                className="lg:hidden w-full h-full object-cover"
               />
               
               {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2">
+              <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
                 {discount && (
                   <span className="px-3 py-1 text-sm font-semibold bg-destructive text-destructive-foreground rounded">
                     -{discount}%
@@ -103,14 +130,14 @@ const ProductPage = () => {
                 <>
                   <button
                     onClick={prevImage}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-background/80 rounded-full hover:bg-background transition-colors"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-background/80 rounded-full hover:bg-background transition-colors z-10"
                     aria-label="Предыдущее изображение"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={nextImage}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-background/80 rounded-full hover:bg-background transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-background/80 rounded-full hover:bg-background transition-colors z-10"
                     aria-label="Следующее изображение"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -189,7 +216,7 @@ const ProductPage = () => {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-4 mb-8">
+            <div className="flex items-center gap-4 mb-4">
               <QuantitySelector
                 value={quantity}
                 onChange={setQuantity}
@@ -214,6 +241,19 @@ const ProductPage = () => {
                 <Heart className={cn('w-5 h-5', inWishlist && 'fill-current')} />
               </Button>
             </div>
+
+            {/* Comparison button */}
+            <Button
+              variant="ghost"
+              className={cn(
+                'mb-8 w-full',
+                inComparison && 'text-primary'
+              )}
+              onClick={() => addToComparison(product)}
+            >
+              <GitCompare className="w-5 h-5 mr-2" />
+              {inComparison ? 'Добавлено к сравнению' : 'Добавить к сравнению'}
+            </Button>
 
             {/* Benefits */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
@@ -316,6 +356,18 @@ const ProductPage = () => {
           </section>
         )}
       </div>
+
+      {/* Mobile Sticky Cart Bar */}
+      {showStickyCart && (
+        <MobileStickyCart
+          product={product}
+          quantity={quantity}
+          inCart={inCart}
+          inWishlist={inWishlist}
+          onAddToCart={handleAddToCart}
+          onToggleWishlist={() => toggleItem(product)}
+        />
+      )}
     </div>
   );
 };
