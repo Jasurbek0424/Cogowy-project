@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart } from 'lucide-react';
+import { Heart, ShoppingCart, GitCompare } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { formatPrice, calculateDiscount } from '@/lib/helpers';
 import { RatingStars } from './RatingStars';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useComparison } from '@/context/ComparisonContext';
 import { cn } from '@/lib/utils';
 
 interface ProductCardProps {
@@ -16,9 +17,11 @@ interface ProductCardProps {
 export const ProductCard = ({ product, className }: ProductCardProps) => {
   const { addItem, isInCart } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
+  const { addItem: addToComparison, isInComparison } = useComparison();
   
   const inCart = isInCart(product.id);
   const inWishlist = isInWishlist(product.id);
+  const inComparison = isInComparison(product.id);
   const discount = product.oldPrice ? calculateDiscount(product.price, product.oldPrice) : null;
 
   return (
@@ -45,20 +48,36 @@ export const ProductCard = ({ product, className }: ProductCardProps) => {
         )}
       </div>
 
-      {/* Wishlist button */}
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          toggleItem(product);
-        }}
-        className={cn(
-          'absolute top-2 right-2 z-10 p-2 rounded-full bg-background/80 backdrop-blur-sm transition-all duration-200 hover:bg-background',
-          inWishlist ? 'text-destructive' : 'text-muted-foreground hover:text-destructive'
-        )}
-        aria-label={inWishlist ? 'Удалить из избранного' : 'Добавить в избранное'}
-      >
-        <Heart className={cn('w-5 h-5', inWishlist && 'fill-current')} />
-      </button>
+      {/* Action buttons */}
+      <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            toggleItem(product);
+          }}
+          className={cn(
+            'p-2 rounded-full bg-background/80 backdrop-blur-sm transition-all duration-200 hover:bg-background',
+            inWishlist ? 'text-destructive' : 'text-muted-foreground hover:text-destructive'
+          )}
+          aria-label={inWishlist ? 'Удалить из избранного' : 'Добавить в избранное'}
+        >
+          <Heart className={cn('w-5 h-5', inWishlist && 'fill-current')} />
+        </button>
+        
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            addToComparison(product);
+          }}
+          className={cn(
+            'p-2 rounded-full bg-background/80 backdrop-blur-sm transition-all duration-200 hover:bg-background',
+            inComparison ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+          )}
+          aria-label={inComparison ? 'Уже в сравнении' : 'Добавить к сравнению'}
+        >
+          <GitCompare className="w-5 h-5" />
+        </button>
+      </div>
 
       {/* Image */}
       <Link to={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-muted">
