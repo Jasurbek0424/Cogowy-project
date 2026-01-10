@@ -33,6 +33,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <ComparisonBar />
               <Routes>
                 <Route element={<Layout />}>
                   <Route path="/" element={<Index />} />
@@ -50,7 +51,6 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>
-              <ComparisonBar />
             </BrowserRouter>
           </ComparisonProvider>
         </WishlistProvider>
