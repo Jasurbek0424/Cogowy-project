@@ -6,11 +6,11 @@ const AboutPage = () => {
     <div className="min-h-screen bg-background">
       <div className="container-custom py-6">
         <Breadcrumbs items={[{ label: 'О компании' }]} className="mb-6" />
-        <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-8">О компании Gocowy</h1>
+        <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-8">О компании Cogowy</h1>
         
         <div className="prose max-w-none mb-12">
           <p className="text-lg text-muted-foreground">
-            Gocowy.ru — ведущий интернет-магазин сантехники в России. Более 10 лет мы поставляем качественную продукцию от мировых брендов.
+            Cogowy.ru — ведущий интернет-магазин сантехники в России. Более 10 лет мы поставляем качественную продукцию от мировых брендов.
           </p>
         </div>
 

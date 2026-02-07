@@ -58,7 +58,7 @@ interface WishlistContextValue extends WishlistState {
 
 const WishlistContext = createContext<WishlistContextValue | undefined>(undefined);
 
-const WISHLIST_STORAGE_KEY = 'gocowy_wishlist';
+const WISHLIST_STORAGE_KEY = 'cogowy_wishlist';
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(wishlistReducer, { items: [], itemCount: 0 });

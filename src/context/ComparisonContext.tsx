@@ -13,7 +13,7 @@ interface ComparisonContextValue {
 
 const ComparisonContext = createContext<ComparisonContextValue | undefined>(undefined);
 
-const COMPARISON_STORAGE_KEY = 'gocowy_comparison';
+const COMPARISON_STORAGE_KEY = 'cogowy_comparison';
 const MAX_COMPARISON_ITEMS = 4;
 
 export const ComparisonProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

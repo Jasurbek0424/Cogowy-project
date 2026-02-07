@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, Heart, User, Menu, X, ChevronDown } from 'lucide-react';
+import { Search, ShoppingCart, Heart, User, Menu, X, ChevronDown, Sun, Moon, LayoutGrid, Bath, Package, Droplet, Droplets, Truck, Building2, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTheme } from 'next-themes';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { categories } from '@/data/categories';
@@ -13,8 +14,25 @@ export const Header = () => {
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const { itemCount } = useCart();
+
+  useEffect(() => setMounted(true), []);
+
+  const isDark = mounted && (resolvedTheme ?? theme) === 'dark';
   const { itemCount: wishlistCount } = useWishlist();
+
+  const navItems = [
+    { to: '/catalog', label: 'Каталог', icon: LayoutGrid },
+    { to: '/category/vannye', label: 'Ванны', icon: Bath },
+    { to: '/category/unitazy', label: 'Унитазы', icon: Package },
+    { to: '/category/rakoviny', label: 'Раковины', icon: Droplet },
+    { to: '/category/smesiteli', label: 'Смесители', icon: Droplets },
+    { to: '/delivery', label: 'Доставка', icon: Truck },
+    { to: '/about', label: 'О компании', icon: Building2 },
+    { to: '/contacts', label: 'Контакты', icon: Phone },
+  ];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +50,7 @@ export const Header = () => {
           <div className="flex items-center justify-between text-sm">
             <div className="hidden md:flex items-center gap-4">
               <span>📞 +7 (495) 123-45-67</span>
-              <span>📧 info@gocowy.ru</span>
+              <span>📧 info@cogowy.ru</span>
             </div>
             <div className="flex items-center gap-4 mx-auto md:mx-0">
               <span>Бесплатная доставка от 5 000 ₽</span>
@@ -47,7 +65,7 @@ export const Header = () => {
           {/* Logo */}
           <Link to="/" className="flex-shrink-0">
             <h1 className="text-2xl font-bold text-primary">
-              Gocowy
+              Cogowy
               <span className="text-muted-foreground text-sm font-normal ml-1 hidden sm:inline">
                 .ru
               </span>
@@ -133,6 +151,16 @@ export const Header = () => {
               </Button>
             </Link>
 
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="hidden sm:flex"
+              aria-label={isDark ? 'Светлая тема' : 'Тёмная тема'}
+            >
+              {mounted ? (isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />) : <span className="w-5 h-5 block" />}
+            </Button>
+
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -164,14 +192,14 @@ export const Header = () => {
       <nav className="hidden lg:block border-t border-border">
         <div className="container-custom">
           <ul className="flex items-center gap-6 py-3 text-sm">
-            <li><Link to="/catalog" className="hover:text-primary transition-colors">Каталог</Link></li>
-            <li><Link to="/category/vannye" className="hover:text-primary transition-colors">Ванны</Link></li>
-            <li><Link to="/category/unitazy" className="hover:text-primary transition-colors">Унитазы</Link></li>
-            <li><Link to="/category/rakoviny" className="hover:text-primary transition-colors">Раковины</Link></li>
-            <li><Link to="/category/smesiteli" className="hover:text-primary transition-colors">Смесители</Link></li>
-            <li><Link to="/delivery" className="hover:text-primary transition-colors">Доставка</Link></li>
-            <li><Link to="/about" className="hover:text-primary transition-colors">О компании</Link></li>
-            <li><Link to="/contacts" className="hover:text-primary transition-colors">Контакты</Link></li>
+            {navItems.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <Link to={to} className="flex items-center gap-2 hover:text-primary transition-colors">
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </nav>
@@ -181,52 +209,37 @@ export const Header = () => {
         <div className="lg:hidden border-t border-border bg-background">
           <div className="container-custom py-4">
             <nav className="flex flex-col gap-2">
-              <Link 
-                to="/catalog" 
-                onClick={() => setIsMenuOpen(false)}
-                className="px-4 py-2 rounded-lg hover:bg-muted transition-colors font-medium"
-              >
-                Каталог
-              </Link>
-              {categories.slice(0, 6).map((category) => (
+              {navItems.map(({ to, label, icon: Icon }) => (
                 <Link
-                  key={category.slug}
-                  to={`/category/${category.slug}`}
+                  key={to}
+                  to={to}
                   onClick={() => setIsMenuOpen(false)}
-                  className="px-4 py-2 rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-muted transition-colors font-medium"
                 >
-                  {category.name}
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  {label}
                 </Link>
               ))}
               <hr className="my-2" />
-              <Link 
-                to="/delivery" 
+              <Link
+                to="/account"
                 onClick={() => setIsMenuOpen(false)}
-                className="px-4 py-2 rounded-lg hover:bg-muted transition-colors"
+                className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-muted transition-colors"
               >
-                Доставка
-              </Link>
-              <Link 
-                to="/about" 
-                onClick={() => setIsMenuOpen(false)}
-                className="px-4 py-2 rounded-lg hover:bg-muted transition-colors"
-              >
-                О компании
-              </Link>
-              <Link 
-                to="/contacts" 
-                onClick={() => setIsMenuOpen(false)}
-                className="px-4 py-2 rounded-lg hover:bg-muted transition-colors"
-              >
-                Контакты
-              </Link>
-              <Link 
-                to="/account" 
-                onClick={() => setIsMenuOpen(false)}
-                className="px-4 py-2 rounded-lg hover:bg-muted transition-colors"
-              >
+                <User className="w-4 h-4 flex-shrink-0" />
                 Личный кабинет
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setTheme(isDark ? 'light' : 'dark');
+                  setIsMenuOpen(false);
+                }}
+                className="flex items-center gap-3 px-4 py-2 rounded-lg hover:bg-muted transition-colors text-left w-full sm:hidden"
+              >
+                {mounted && (isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />)}
+                {mounted && (isDark ? 'Светлая тема' : 'Тёмная тема')}
+              </button>
             </nav>
           </div>
         </div>

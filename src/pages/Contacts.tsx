@@ -15,7 +15,7 @@ const ContactsPage = () => {
           <div className="space-y-6">
             {[
               { icon: Phone, title: 'Телефон', content: '+7 (495) 123-45-67' },
-              { icon: Mail, title: 'Email', content: 'info@gocowy.ru' },
+              { icon: Mail, title: 'Email', content: 'info@cogowy.ru' },
               { icon: MapPin, title: 'Адрес', content: 'г. Москва, ул. Примерная, д. 123' },
               { icon: Clock, title: 'Режим работы', content: 'Пн-Пт: 9:00-20:00, Сб-Вс: 10:00-18:00' },
             ].map((item, i) => (

@@ -8,7 +8,7 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div>
-            <h3 className="text-xl font-bold mb-4">Gocowy.ru</h3>
+            <h3 className="text-xl font-bold mb-4">Cogowy.ru</h3>
             <p className="text-primary-foreground/70 mb-4">
               Ваш надежный магазин сантехники. Только качественная продукция от ведущих мировых брендов.
             </p>
@@ -67,7 +67,7 @@ export const Footer = () => {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 flex-shrink-0" />
-                <a href="mailto:info@gocowy.ru" className="hover:text-primary-foreground/80 transition-colors">info@gocowy.ru</a>
+                <a href="mailto:info@cogowy.ru" className="hover:text-primary-foreground/80 transition-colors">info@cogowy.ru</a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" />
@@ -89,7 +89,7 @@ export const Footer = () => {
       <div className="border-t border-primary-foreground/10">
         <div className="container-custom py-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-primary-foreground/50">
-            <p>© 2024 Gocowy.ru. Все права защищены.</p>
+            <p>© 2025 Cogowy.ru. Все права защищены.</p>
             <div className="flex items-center gap-4">
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/MasterCard_Logo.svg/200px-MasterCard_Logo.svg.png" alt="MasterCard" className="h-6 opacity-70" />
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/200px-Visa_Inc._logo.svg.png" alt="Visa" className="h-4 opacity-70" />

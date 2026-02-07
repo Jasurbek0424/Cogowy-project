@@ -102,7 +102,7 @@ interface CartContextValue extends CartState {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'gocowy_cart';
+const CART_STORAGE_KEY = 'cogowy_cart';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, { items: [], total: 0, itemCount: 0 });
